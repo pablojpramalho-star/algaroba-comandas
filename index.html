@@ -177,7 +177,7 @@ button{color:inherit}
  <label>Senha</label><input id='loginPassword' type='password' autocomplete='current-password' placeholder='Sua senha'>
  <button id='loginBtn' class='btn primary' style='width:100%;margin-top:4px' onclick='loginUser()'>ENTRAR</button>
  <div class='muted' style='margin-top:12px'>Os acessos são definidos pelo administrador.</div>
-</div></div><header><div class='brand'>🌳 Algaroba <span>Shakes Grills</span></div><div class='sub'>COMANDAS 2.9.7.90 • CATÁLOGO CENTRAL</div><div class='userbadge'>👤 <b id='loggedUser'>Não autenticado</b><span id='loggedRole' class='syncpill'>—</span><button class='logoutbtn' onclick='logoutUser()'>SAIR</button></div><div class='operatorbar'><label for='deviceMode'>📱 Este aparelho</label><select id='deviceMode' onchange='setDeviceMode(this.value)'><option>Completo</option><option>Atendimento</option><option>Churrasqueira</option><option>Cozinha</option><option>Bebidas & Shakes</option><option>Caixa</option></select></div><div class='syncbar'><span id='syncStatus' class='syncpill offline' onclick='showCloudError()' style='cursor:pointer'>● LOCAL</span><button class='btn' style='padding:7px 10px' onclick='openOnlineSetup()'>☁️ Configurar online</button></div></header><main class='wrap'>
+</div></div><header><div class='brand'>🌳 Algaroba <span>Shakes Grills</span></div><div class='sub'>COMANDAS 2.9.7.126 • CATÁLOGO CENTRAL</div><div class='userbadge'>👤 <b id='loggedUser'>Não autenticado</b><span id='loggedRole' class='syncpill'>—</span><button class='logoutbtn' onclick='logoutUser()'>SAIR</button></div><div class='operatorbar'><label for='deviceMode'>📱 Este aparelho</label><select id='deviceMode' onchange='setDeviceMode(this.value)'><option>Completo</option><option>Atendimento</option><option>Churrasqueira</option><option>Cozinha</option><option>Bebidas & Shakes</option><option>Caixa</option></select></div><div class='syncbar'><span id='syncStatus' class='syncpill offline' onclick='showCloudError()' style='cursor:pointer'>● LOCAL</span><button class='btn' style='padding:7px 10px' onclick='openOnlineSetup()'>☁️ Configurar online</button></div></header><main class='wrap'>
 <div class='tabs'><button data-view='mesas' class='active' onclick="view('mesas',this)">Mesas</button><button data-view='cozinha' onclick="view('cozinha',this)">Produção</button><button data-view='caixa' onclick="view('caixa',this)">Caixa</button><button data-view='estoque' onclick="view('estoque',this)">Estoque</button><button data-view='relatorios' onclick="view('relatorios',this)">Relatórios</button><button data-view='usuarios' onclick="view('usuarios',this)">Usuários</button></div>
 <section id='mesas'><div class='grid' id='tables'></div></section>
 <section id='comanda' class='hide'><div style='display:flex;gap:8px;flex-wrap:wrap'><button class='btn' onclick='back()'>← Mesas</button><button id='transferBtn' class='btn' onclick='transferTable()'>⇄ TRANSFERIR MESA</button></div><div class='panel'><h2 id='tableTitle'></h2><div class='cats' id='cats'></div><div class='products' id='products'></div></div><div class='panel'><h3>Comanda</h3><div id='cart'></div><div class='big' id='total'>R$ 0,00</div><button class='btn primary' style='width:100%;margin-top:12px' onclick='sendOrder()'>🧾 CONFERIR E ENVIAR PEDIDO/button></div></section>
@@ -245,6 +245,8 @@ const brl=n=>n.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
 let cloudPausePullUntil=0;let cloudReady=false,cloudApplying=false,cloudTimer=null,cloudPoll=null;
 let cloudLastError='',cloudFailures=0,cloudSnapshot={};
 let authSession=null,authProfile=null;
+const mainAuthKey='algarobaMainAuthSession';
+const adminEntry=new URLSearchParams(location.search).get('acesso')==='admin';
 const roleViews={
  administrador:['mesas','cozinha','caixa','estoque','relatorios','usuarios'],
  gerente:['mesas','cozinha','caixa','estoque','relatorios'],
@@ -274,7 +276,7 @@ async function refreshAlgarobaSession(force=false){
   const payload=await response.json().catch(()=>({}));
   if(!response.ok||!payload.access_token)throw new Error('Não foi possível renovar a sessão. Entre novamente; os lançamentos locais estão preservados.');
   authSession={...authSession,...payload,expires_at:Math.floor(Date.now()/1000)+Number(payload.expires_in||3600)};
-  localStorage.setItem('algarobaAuthSession',JSON.stringify(authSession));
+  localStorage.setItem(mainAuthKey,JSON.stringify(authSession));
  })();
  try{return await authRefreshPromise}finally{authRefreshPromise=null}
 }
@@ -341,7 +343,7 @@ async function loginUser(){
  let b=document.getElementById('loginBtn');b.disabled=true;b.textContent='ENTRANDO…';
  try{
    let sess=await authFetch('/auth/v1/token?grant_type=password',{method:'POST',body:JSON.stringify({email,password})});
-   authSession=sess;localStorage.setItem('algarobaAuthSession',JSON.stringify(sess));
+   authSession=sess;localStorage.setItem(mainAuthKey,JSON.stringify(sess));
    await loadProfile();
  }catch(e){authMessage('Acesso não autorizado: '+e.message,true)}
  finally{b.disabled=false;b.textContent='ENTRAR'}
@@ -350,7 +352,10 @@ async function loadProfile(){
  if(!authSession||!authSession.user)throw new Error('Sessão inválida.');
  let rows=await authFetch('/rest/v1/algaroba_users?select=id,nome,perfil,ativo&id=eq.'+encodeURIComponent(authSession.user.id),{method:'GET'});
  let p=Array.isArray(rows)?rows[0]:null;
- if(!p||!p.ativo){authSession=null;localStorage.removeItem('algarobaAuthSession');throw new Error('Usuário sem perfil ativo no Algaroba Comandas.')}
+ if(!p||!p.ativo){authSession=null;localStorage.setItem(mainAuthKey,'');throw new Error('Usuário sem perfil ativo no Algaroba Comandas.')}
+ if(adminEntry&&p.perfil!=='administrador'){authSession=null;authProfile=null;localStorage.setItem(mainAuthKey,'');document.getElementById('authGate').classList.remove('hide');throw new Error('Esta conta é de '+p.perfil+'. Entre com a conta de administrador.');}
+ localStorage.setItem(mainAuthKey,JSON.stringify(authSession));
+ if(adminEntry)localStorage.setItem('algarobaDeviceMode','Completo');
  authProfile=p;state.activeOperator=p.nome;localStorage.setItem('algarobaActiveOperator',p.nome);
  document.getElementById('loggedUser').textContent=p.nome;
  document.getElementById('loggedRole').textContent=p.perfil.toUpperCase();
@@ -432,12 +437,12 @@ async function saveAdminUser(id,card){
 
 async function logoutUser(){
  try{if(authToken())await authFetch('/auth/v1/logout',{method:'POST'}).catch(()=>{})}finally{
-   authSession=null;authProfile=null;localStorage.removeItem('algarobaAuthSession');cloudReady=false;clearInterval(cloudPoll);
+   authSession=null;authProfile=null;localStorage.setItem(mainAuthKey,'');cloudReady=false;clearInterval(cloudPoll);
    document.getElementById('authGate').classList.remove('hide');authMessage('Sessão encerrada. Entre novamente.');
  }
 }
 async function initAuth(){
- let raw=localStorage.getItem('algarobaAuthSession');if(!raw)return;
+ let raw=localStorage.getItem(mainAuthKey);if(raw===null&&!adminEntry)raw=localStorage.getItem('algarobaAuthSession');if(!raw){if(adminEntry)authMessage('Acesso administrativo: entre com seu e-mail e senha de administrador.');return;}
  try{authSession=JSON.parse(raw);await refreshAlgarobaSession();await loadProfile()}catch(e){authProfile=null;authMessage('Conexão ou sessão: '+e.message+' Entre novamente se necessário. Seus dados locais permanecem salvos.',true)}
 }
 function setSyncStatus(kind,text){let e=document.getElementById('syncStatus');if(!e)return;e.className='syncpill '+kind;e.textContent='● '+text;e.title=cloudLastError||''}
