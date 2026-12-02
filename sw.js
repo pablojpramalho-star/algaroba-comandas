@@ -1,4 +1,4 @@
-const CACHE = 'algaroba-shell-2.9.7.126-sessoes';
+const CACHE = 'algaroba-shell-2.9.7.127-admin';
 
 const SHELL = [
   './',
