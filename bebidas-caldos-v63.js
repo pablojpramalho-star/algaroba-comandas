@@ -127,7 +127,7 @@
        }
      }
    }
-   if(inventoryViewCategory!=='Porções / Caldos')return;
+   if(inventoryViewCategory!=='Grelhados / Caldos')return;
    const area=document.getElementById('inventoryList');
    if(!area||area.querySelector('#legacyBroth500Notice'))return;
    const legacy=transitions.map(([key,newKey])=>({key,newKey,qty:Number(state.inventory?.items?.[key]?.qty||0)})).filter(x=>x.qty>0);
