@@ -1,4 +1,4 @@
-const CACHE = 'algaroba-shell-2.9.7.130-precos';
+const CACHE = 'algaroba-shell-2.9.7.131-grelhados';
 
 const SHELL = [
   './',
