@@ -230,7 +230,7 @@ button{color:inherit}
 <div id='printReport' class='hide'><div id='report'></div></div>
 </section>
 </main><div id='modal' class='modal hide'><div class='sheet'><div id='modalContent'></div></div></div><script>const catalog = {
-    'Espetinhos':[['Pão de Alho',5],['Linguiça Toscana',5],['Linguiça Toscana de Frango',5],['Coxinha de Frango',5],['Linguiça Calabresa',5],['Frango',6],['Moela',6],['Pão de Carne de Sol',6],['Pão com Creme de Queijo',6],['Tulipa de Frango',7],['Queijo Coalho',7],['Carne',7],['Kafta',7],['Coração',7],['Língua',7],['Cupim',8],['Picanha Suína',8],['Camarão',8],['Maçã da Língua',8],['Carneiro',8],['Medalhão de Carne com Bacon',10],['Medalhão de Frango com Bacon',10],['Medalhão de Queijo Coalho',10]], 'Porções': [['Filé com Fritas', 30], ['Frango com Fritas', 25], ['Calabresa com Fritas', 25], ['Língua com Macaxeira', 30], ['Batata Frita P', 12], ['Batata Frita G', 20], ['Macaxeira Frita', 15]],
+    'Espetinhos':[['Pão de Alho',5],['Linguiça Toscana',5],['Linguiça Toscana de Frango',5],['Coxinha de Frango',5],['Linguiça Calabresa',5],['Frango',6],['Moela',6],['Pão de Carne de Sol',6],['Pão com Creme de Queijo',6],['Tulipa de Frango',7],['Queijo Coalho',7],['Carne',7],['Kafta',7],['Coração',7],['Língua',7],['Cupim',8],['Picanha Suína',8],['Camarão',8],['Maçã da Língua',8],['Carneiro',8],['Medalhão de Carne com Bacon',10],['Medalhão de Frango com Bacon',10],['Medalhão de Queijo Coalho',10]], 'Grelhados': [['Filé com Fritas', 50], ['Frango com Fritas', 40], ['Calabresa com Fritas', 40], ['Língua com Macaxeira', 40], ['Batata Frita P', 12], ['Batata Frita G', 20], ['Macaxeira Frita', 15], ['Queijo Coalho com Mel',15], ['Cartola',null]],
     'Caldos/Sopas': [['Sopa de Costela 500 ml', 15], ['Caldo da Casa 500 ml', 15]],
     'Pastéis Fritos na Hora': [['Pastel de Carne de Sol', 4], ['Pastel de Carne Moída', 4], ['Pastel de Frango', 4], ['Pastel de Queijo', 4]],
     'Bases': [['Base Pastel', 2], ['Pão na Chapa', 2], ['Base Tapioca', 3], ['Base Cuscuz', 3], ['Base Rap10', 3], ['Muçarela', 4], ['Queijo Coalho', 4], ['Queijo Manteiga', 4], ['Presunto', 4], ['Calabresa', 4], ['Carne Moída', 4], ['Frango recheio', 4], ['Catupiry', 4], ['Cheddar', 4], ['Carne de Sol', 5], ['Bacon', 5], ['Ovo Frito', 2]],
@@ -745,8 +745,8 @@ function showCat(c,b){
  const renderRow=(p,i)=>{
   const row=document.createElement('div');row.className='product';
   const info=document.createElement('div'),title=document.createElement('b'),price=document.createElement('div');
-  title.textContent=p[0];price.className='muted';price.textContent=brl(p[1]);info.append(title,price);
-  const btn=document.createElement('button');btn.type='button';btn.textContent='+ ADICIONAR';
+  title.textContent=p[0];price.className='muted';price.textContent=p[1]===null?'EM BREVE • preço a definir':brl(p[1]);info.append(title,price);
+  const btn=document.createElement('button');btn.type='button';btn.textContent=p[1]===null?'EM BREVE':'+ ADICIONAR';btn.disabled=p[1]===null;
   btn.addEventListener('click',()=>add(c,i));row.append(info,btn);productsEl.appendChild(row);
  };
  if(c!=='Espetinhos'){(c==='Bases'?catalog[c].slice(0,5):catalog[c]).forEach((p,i)=>renderRow(p,i));return;}
@@ -771,9 +771,9 @@ function showCat(c,b){
  }
  redraw();
 }
-function pushCart(name, price, components = null) { let comps = components || [stockKey(name)]; let cost = comps.reduce((a, k) => a + Number((state.inventory.items[k] || {}).cost || 0), 0); let x = cart.find(x => x.name === name && x.price === price); x ? x.qty++ : cart.push({name,price,qty:1,cost,stockComponents:comps,skewerLine:skewerLineForName(name)}); renderCart(); }
+function pushCart(name, price, components = null) { if(price===null||!Number.isFinite(price))return alert('Preço ainda não definido.'); let comps = components || [stockKey(name)]; let cost = comps.reduce((a, k) => a + Number((state.inventory.items[k] || {}).cost || 0), 0); let x = cart.find(x => x.name === name && x.price === price); x ? x.qty++ : cart.push({name,price,qty:1,cost,stockComponents:comps,skewerLine:skewerLineForName(name)}); renderCart(); }
 function closeModal() { document.getElementById('modal').classList.add('hide'); document.getElementById('modalContent').innerHTML = ''; }
-function add(c, i) { let p = catalog[c][i], name = p[0], price = p[1]; if (c === 'Combos') return chooseCombo(name, price); if (c === 'Shakes')
+function add(c, i) { let p = catalog[c][i], name = p[0], price = p[1]; if(price===null||!Number.isFinite(price))return alert('Produto em breve — preço a definir.'); if (c === 'Combos') return chooseCombo(name, price); if (c === 'Shakes')
     return chooseShake(name, price); if (c === 'Bases' && name.includes('(base)'))
     return chooseFillings(name, price); if (c === 'Espetinhos')
     return choosePoint(name, price); if (c === 'Bebidas' && name === 'KS 290 ml')
@@ -1516,7 +1516,7 @@ function replenishmentGroup(p) {
     let key = String((p === null || p === void 0 ? void 0 : p.key) || ''), cat = inventoryCategoryName((p === null || p === void 0 ? void 0 : p.cat) || '');
     if (/^Suco 400 ml/i.test(key))
         return 'Sucos';
-    if (cat === 'Espetos' || cat === 'Porções / Caldos')
+    if (cat === 'Espetos' || cat === 'Grelhados / Caldos')
         return 'Espetos + Petiscos';
     if (cat === 'Bebidas')
         return 'Bebidas';
@@ -1610,7 +1610,7 @@ async function shareClosureWhatsApp() { let c = window.lastCashClosure; if (!c)
     }
 } window.open('https://wa.me/?text=' + encodeURIComponent(t), '_blank'); }
 function stockKey(name) {
-    let full = String(name || '').trim();
+    let full = String(name || '').trim();if(/^Cartola(?: •|$)/.test(full))return 'Cartola • Sobremesa';
  if(/^Medalhão de Queijo Coalho(?: com Bacon)?(?: •|$)/.test(full))return 'Queijo Coalho com Bacon';
  if(/^Ypióca Prata \(Lata 350 ml\)(?: •|$)/.test(full))return 'Ypióca Lata';
     if (/^Queijo Coalho(?: •|$)/.test(full)) return 'Espetinho Queijo Coalho';
@@ -1637,7 +1637,7 @@ function inventoryCatalog() {
     const sucos = ['Acerola', 'Cajá', 'Uva', 'Mangaba', 'Maracujá', 'Goiaba', 'Caju', 'Manga', 'Graviola', 'Tamarindo'];
     for (const [cat, arr] of Object.entries(catalog)) {
         for (const p of arr) {
-            let k = p[0], price = p[1];
+            let k = p[0], price = p[1];if(cat==='Grelhados'&&k==='Cartola'){if(price!==null)add('Cartola • Sobremesa',cat,price);continue;}
      if(cat==='Espetinhos'&&k==='Medalhão de Queijo Coalho'){add('Queijo Coalho com Bacon',cat,price);continue;}
  if(cat==='Bebidas'&&k==='Ypióca Prata (Lata 350 ml)'){add('Ypióca Lata',cat,price);continue;}
             if (cat === 'Bebidas' && k === 'KS 290 ml') {
@@ -1949,12 +1949,12 @@ function inventoryCategoryName(cat) { let x = (cat || '').toLowerCase(); if (x.i
     return 'Insumos'; if (x.includes('base'))
     return 'Bases'; if (x.includes('reche'))
     return 'Recheios'; if (x.includes('molho'))
-    return 'Molhos'; if (x.includes('porç') || x.includes('petisco') || x.includes('caldo') || x.includes('sopa'))
-    return 'Porções / Caldos'; if (x.includes('tapi') || x.includes('pastel') || x.includes('cuscuz') || x.includes('rap'))
+    return 'Molhos'; if (x.includes('grelhad') || x.includes('porç') || x.includes('petisco') || x.includes('caldo') || x.includes('sopa'))
+    return 'Grelhados / Caldos'; if (x.includes('tapi') || x.includes('pastel') || x.includes('cuscuz') || x.includes('rap'))
     return 'Tapiocas / Pastéis'; if (x.includes('descart') || x.includes('embalagem') || x.includes('guardanapo') || x.includes('canudo') || x.includes('tampa'))
     return 'Descartáveis'; if (x.includes('limpeza') || x.includes('divers'))
     return 'Limpeza / Diversos'; return cat || 'Outros'; }
-function inventoryCategoryIcon(c) { return { 'Espetos': '🍢', 'Bebidas': '🥤', 'Shakes': '🥤', 'Insumos': '🧂', 'Bases': '🥣', 'Recheios': '🧀', 'Molhos': '🥫', 'Porções / Caldos': '🍟', 'Tapiocas / Pastéis': '🥟', 'Descartáveis': '🥤', 'Limpeza / Diversos': '🧽' }[c] || '📦'; }
+function inventoryCategoryIcon(c) { return { 'Espetos': '🍢', 'Bebidas': '🥤', 'Shakes': '🥤', 'Insumos': '🧂', 'Bases': '🥣', 'Recheios': '🧀', 'Molhos': '🥫', 'Grelhados / Caldos': '🍟', 'Tapiocas / Pastéis': '🥟', 'Descartáveis': '🥤', 'Limpeza / Diversos': '🧽' }[c] || '📦'; }
 function isGenericShakeSize(p) {
     let k = String((p === null || p === void 0 ? void 0 : p.key) || '').trim().toLowerCase();
     return /^shake\s*(300|500)\s*ml$/.test(k) || /^(300|500)\s*ml$/.test(k);
@@ -2058,7 +2058,7 @@ function ensureShakeStockUnit(p) { let x = state.inventory.items[p.key]; if (!x)
     x.min = 500;
     x.gramsMigrated = true;
 } x.stockUnit = 'g'; }
-function inventoryCategoryHome(rows) { rows = rows.filter(p => !isGenericShakeSize(p)); let cats = {}; rows.forEach(p => { let c = inventoryCategoryName(p.cat); (cats[c] = cats[c] || []).push(p); }); let order = ['Espetos', 'Bebidas', 'Shakes', 'Bases', 'Recheios', 'Molhos', 'Porções / Caldos', 'Tapiocas / Pastéis', 'Descartáveis', 'Limpeza / Diversos'], keys = [...order.filter(x => cats[x]), ...Object.keys(cats).filter(x => !order.includes(x))]; return `<div class=panel><h2>📦 Estoque por categoria</h2><div class=muted>Toque na categoria para visualizar os produtos.</div></div><div class=inventory-category-grid>${keys.map(c => `<button class=inventory-category-card onclick='openInventoryCategory(${JSON.stringify(c)})'><span class=cat-icon>${inventoryCategoryIcon(c)}</span><b>${esc(c)}</b><div class=muted>📦 ${cats[c].length} produtos ›</div></button>`).join('')}</div>`; }
+function inventoryCategoryHome(rows) { rows = rows.filter(p => !isGenericShakeSize(p)); let cats = {}; rows.forEach(p => { let c = inventoryCategoryName(p.cat); (cats[c] = cats[c] || []).push(p); }); let order = ['Espetos', 'Bebidas', 'Shakes', 'Bases', 'Recheios', 'Molhos', 'Grelhados / Caldos', 'Tapiocas / Pastéis', 'Descartáveis', 'Limpeza / Diversos'], keys = [...order.filter(x => cats[x]), ...Object.keys(cats).filter(x => !order.includes(x))]; return `<div class=panel><h2>📦 Estoque por categoria</h2><div class=muted>Toque na categoria para visualizar os produtos.</div></div><div class=inventory-category-grid>${keys.map(c => `<button class=inventory-category-card onclick='openInventoryCategory(${JSON.stringify(c)})'><span class=cat-icon>${inventoryCategoryIcon(c)}</span><b>${esc(c)}</b><div class=muted>📦 ${cats[c].length} produtos ›</div></button>`).join('')}</div>`; }
 function openInventoryCategory(c) { inventoryViewCategory = c; renderInventory(); }
 function closeInventoryCategory() { inventoryViewCategory = null; renderInventory(); }
 function shakeStockAdjust(key, delta) { ensureInventory(); let x = state.inventory.items[key]; if (!x)
@@ -2467,7 +2467,7 @@ function reportStockSection(key, x) {
         return 'Recheios de Base';
     return c === 'Bebidas' ? 'Outras Bebidas' : c;
 }
-function reportStockIcon(sec) { return { 'Espetos': '🍢', 'Shakes': '🥤', 'Sucos': '🧃', 'Refrigerantes': '🥤', 'Cervejas': '🍺', 'Águas': '💧', 'Cafés': '☕', 'Insumos': '🧂', 'Bases': '🫓', 'Recheios de Base': '🧀', 'Molhos': '🥫', 'Porções / Caldos': '🍟', 'Tapiocas / Pastéis': '🥟', 'Descartáveis': '🥤' }[sec] || inventoryCategoryIcon(sec); }
+function reportStockIcon(sec) { return { 'Espetos': '🍢', 'Shakes': '🥤', 'Sucos': '🧃', 'Refrigerantes': '🥤', 'Cervejas': '🍺', 'Águas': '💧', 'Cafés': '☕', 'Insumos': '🧂', 'Bases': '🫓', 'Recheios de Base': '🧀', 'Molhos': '🥫', 'Grelhados / Caldos': '🍟', 'Tapiocas / Pastéis': '🥟', 'Descartáveis': '🥤' }[sec] || inventoryCategoryIcon(sec); }
 function reportStockUnit(key, x) {
     let sec = reportStockSection(key, x), q = Number((x === null || x === void 0 ? void 0 : x.qty) || 0);
     if (sec === 'Shakes' || (x === null || x === void 0 ? void 0 : x.stockUnit) === 'g')
@@ -2489,7 +2489,7 @@ function reportStockHtml() {
             continue;
         (groups[sec] || (groups[sec] = [])).push([key, x]);
     }
-    const order = ['Espetos', 'Shakes', 'Sucos', 'Refrigerantes', 'Cervejas', 'Águas', 'Cafés', 'Insumos', 'Bases', 'Recheios de Base', 'Molhos', 'Porções / Caldos', 'Tapiocas / Pastéis', 'Descartáveis', 'Outras Bebidas', 'Limpeza / Diversos', 'Outros'];
+    const order = ['Espetos', 'Shakes', 'Sucos', 'Refrigerantes', 'Cervejas', 'Águas', 'Cafés', 'Insumos', 'Bases', 'Recheios de Base', 'Molhos', 'Grelhados / Caldos', 'Tapiocas / Pastéis', 'Descartáveis', 'Outras Bebidas', 'Limpeza / Diversos', 'Outros'];
     return Object.entries(groups).sort((a, b) => { let ia = order.indexOf(a[0]), ib = order.indexOf(b[0]); return (ia < 0 ? 999 : ia) - (ib < 0 ? 999 : ib) || a[0].localeCompare(b[0], 'pt-BR'); }).map(([sec, rows]) => `<h3>${reportStockIcon(sec)} ${esc(sec)}</h3><div class=panel>${rows.sort((a, b) => a[0].localeCompare(b[0], 'pt-BR')).map(([key, x]) => `<div class=cart-row><span>${esc(x.name || key)}</span><b>${reportStockUnit(key, x)}</b></div>`).join('')}</div>`).join('') || '<div class=panel>Sem estoque cadastrado.</div>';
 }
 function reportMovementQty(m) {
@@ -2881,9 +2881,9 @@ async function refresh(){
   const ctrl=new AbortController(), timer=setTimeout(()=>ctrl.abort(),12000);
   let rows;try{const r=await fetch('https://dlwrmpfurphccaeuwsfj.supabase.co/rest/v1/algaroba_catalog_prices?select=category,product,price',{headers:{apikey:'sb_publishable_0Yr-97uqdGFXAcSvpZ2IGA_G3DpnaB7'},cache:'no-store',signal:ctrl.signal});if(!r.ok)throw Error('HTTP '+r.status);rows=await r.json()}finally{clearTimeout(timer)}
   if(!Array.isArray(rows)||rows.length<98)throw Error('Cadastro incompleto');
-  const prices=new Map(rows.map(r=>[r.category+'|'+r.product,Number(r.price)]));
+  const prices=new Map(rows.map(r=>[r.category+'|'+r.product,r.price===null?null:Number(r.price)]));
   const modal=document.getElementById('modal');if(modal&&!modal.classList.contains('hide'))return;
-  let changed=false;for(const [c,items] of Object.entries(catalog))for(const p of items){const v=prices.get(c+'|'+p[0]);if(Number.isFinite(v)&&v>=0&&p[1]!==v){p[1]=v;changed=true}}
+  let changed=false;for(const [c,items] of Object.entries(catalog))for(const p of items){const v=prices.get(c+'|'+p[0]);if((Number.isFinite(v)&&v>=0||v===null&&p[0]==='Cartola')&&p[1]!==v){p[1]=v;changed=true}}
   if(changed){const area=document.getElementById('comanda'), b=document.querySelector('#cats button.primary');if(area&&!area.classList.contains('hide')&&b)showCat(b.textContent,b)}
   status.textContent='Preços: cadastro central consultado';
  }catch(e){status.textContent='Preços: consulta indisponível • valores locais';console.warn('Catálogo central',e)}finally{busy=false}
@@ -2905,8 +2905,8 @@ try{
  function draw(){list.innerHTML='';for(const r of rows.filter(r=>(r.category+' '+r.product).toLowerCase().includes(filter.value.toLowerCase()))){
  const line=document.createElement('div');line.style.cssText='padding:10px 0;border-bottom:1px solid #ddd;display:flex;align-items:center;gap:8px;flex-wrap:wrap';
  const name=document.createElement('span');name.style.flex='1';name.textContent=r.category+' • '+r.product;
- const price=document.createElement('input');price.type='number';price.min='0';price.step='0.01';price.value=Number(r.price).toFixed(2);price.style.width='90px';
- const saveBtn=document.createElement('button');saveBtn.textContent='Salvar';saveBtn.onclick=async()=>{const v=Number(price.value);if(price.value.trim()===''||!Number.isFinite(v)||v<0||v>99999999)return alert('Preço inválido');if(!confirm(r.product+' — novo preço R$ '+v.toFixed(2)+'?'))return;saveBtn.disabled=true;try{const q='algaroba_catalog_prices?category=eq.'+encodeURIComponent(r.category)+'&product=eq.'+encodeURIComponent(r.product)+'&price=eq.'+encodeURIComponent(r.price);const out=await cloudRequest(q,{method:'PATCH',prefer:'return=representation',body:JSON.stringify({price:v})});if(!Array.isArray(out)||out.length!==1)throw Error('Sem permissão ou preço alterado em outro aparelho. Reabra a gestão.');r.price=out[0].price;price.value=Number(r.price).toFixed(2);alert('Preço atualizado na base central. Os aparelhos consultam a cada 30 segundos.')}catch(e){alert(e.message)}finally{saveBtn.disabled=false}};
+ const price=document.createElement('input');price.type='number';price.min='0';price.step='0.01';price.value=r.price===null?'':Number(r.price).toFixed(2);price.placeholder='A definir';price.style.width='90px';
+ const saveBtn=document.createElement('button');saveBtn.textContent='Salvar';saveBtn.onclick=async()=>{const v=Number(price.value);if(price.value.trim()===''||!Number.isFinite(v)||v<0||r.product==='Cartola'&&v<=0||v>99999999)return alert('Preço inválido');if(!confirm(r.product+' — novo preço R$ '+v.toFixed(2)+'?'))return;saveBtn.disabled=true;try{const q='algaroba_catalog_prices?category=eq.'+encodeURIComponent(r.category)+'&product=eq.'+encodeURIComponent(r.product)+'&price='+ (r.price===null?'is.null':'eq.'+encodeURIComponent(r.price));const out=await cloudRequest(q,{method:'PATCH',prefer:'return=representation',body:JSON.stringify({price:v})});if(!Array.isArray(out)||out.length!==1)throw Error('Sem permissão ou preço alterado em outro aparelho. Reabra a gestão.');r.price=out[0].price;price.value=Number(r.price).toFixed(2);alert('Preço atualizado na base central. Os aparelhos consultam a cada 30 segundos.')}catch(e){alert(e.message)}finally{saveBtn.disabled=false}};
  line.append(name,price,saveBtn);list.appendChild(line);
  }}
  filter.oninput=draw;draw();document.body.appendChild(pane);
