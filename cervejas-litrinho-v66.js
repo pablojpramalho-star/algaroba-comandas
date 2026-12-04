@@ -2,7 +2,9 @@
  const aliases={
   'Brahma litrinho':'Litrinho Brahma',
   'Skol litrinho':'Litrinho Skol',
-  'Original litrinho':'Litrinho Original'
+  'Original litrinho':'Litrinho Original',
+  'Litrinho Itaipava 300 ml':'Litrinho Itaipava',
+  'Litrinho Petra Puro Malte 300 ml':'Litrinho Petra'
  };
  const beerNames=Object.entries(aliases);
  const rename=key=>{
