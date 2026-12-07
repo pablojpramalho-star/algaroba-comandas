@@ -2724,12 +2724,13 @@ function productReportCost(it,qty){
  const extra=positive(it.disposableCmvAtSale)?Number(it.disposableCmvAtSale):0;
  if(positive(it.cost))return {cost:Number(it.cost)*qty+extra,estimated:0,unknown:0};
  const name=productReportName(it.name),inv=state.inventory?.items||{};
+ const findStock=k=>inv[k]||inv[stockKey(k)];
  // Não usar o preço por kg da massa como se fosse o custo de um shake.
  if(/^Shake\s/i.test(name))return {cost:extra,estimated:0,unknown:qty};
  let recipe=typeof portionRecipeComponents==='function'?portionRecipeComponents(name):null;
  let components=recipe||((it.stockComponents?.length?it.stockComponents:[stockKey(name)]).map(k=>[k,1]));
- if(components.length&&components.every(([k,n])=>positive(inv[stockKey(k)]?.cost??inv[k]?.cost)&&Number(n)>0&&!(inv[stockKey(k)]||inv[k])?.stockUnit?.match(/^(g|ml)$/))){
-   let unit=components.reduce((sum,[k,n])=>sum+Number((inv[stockKey(k)]||inv[k]).cost)*Number(n),0);
+ if(components.length&&components.every(([k,n])=>positive(findStock(k)?.cost)&&Number(n)>0&&!findStock(k)?.stockUnit?.match(/^(g|ml)$/))){
+   let unit=components.reduce((sum,[k,n])=>sum+Number(findStock(k).cost)*Number(n),0);
    return {cost:unit*qty+extra,estimated:qty,unknown:0};
  }
  return {cost:extra,estimated:0,unknown:qty};
