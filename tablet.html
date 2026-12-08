@@ -177,7 +177,7 @@ button{color:inherit}
  <label>Senha</label><input id='loginPassword' type='password' autocomplete='current-password' placeholder='Sua senha'>
  <button id='loginBtn' class='btn primary' style='width:100%;margin-top:4px' onclick='loginUser()'>ENTRAR</button>
  <div class='muted' style='margin-top:12px'>Os acessos são definidos pelo administrador.</div>
-</div></div><header><div class='brand'>🌳 Algaroba <span>Shakes Grills</span></div><div class='sub'>COMANDAS 2.9.7.134 • CATÁLOGO CENTRAL</div><div class='userbadge'>👤 <b id='loggedUser'>Não autenticado</b><span id='loggedRole' class='syncpill'>—</span><button class='logoutbtn' onclick='logoutUser()'>SAIR</button></div><div class='operatorbar'><label for='deviceMode'>📱 Este aparelho</label><select id='deviceMode' onchange='setDeviceMode(this.value)'><option>Completo</option><option>Atendimento</option><option>Churrasqueira</option><option>Cozinha</option><option>Bebidas & Shakes</option><option>Caixa</option></select></div><div class='syncbar'><span id='syncStatus' class='syncpill offline' onclick='showCloudError()' style='cursor:pointer'>● LOCAL</span><button class='btn' style='padding:7px 10px' onclick='openOnlineSetup()'>☁️ Configurar online</button></div></header><main class='wrap'>
+</div></div><header><div class='brand'>🌳 Algaroba <span>Shakes Grills</span></div><div class='sub'>COMANDAS 2.9.7.135 • CATÁLOGO CENTRAL</div><div class='userbadge'>👤 <b id='loggedUser'>Não autenticado</b><span id='loggedRole' class='syncpill'>—</span><button class='logoutbtn' onclick='logoutUser()'>SAIR</button></div><div class='operatorbar'><label for='deviceMode'>📱 Este aparelho</label><select id='deviceMode' onchange='setDeviceMode(this.value)'><option>Completo</option><option>Atendimento</option><option>Churrasqueira</option><option>Cozinha</option><option>Bebidas & Shakes</option><option>Caixa</option></select></div><div class='syncbar'><span id='syncStatus' class='syncpill offline' onclick='showCloudError()' style='cursor:pointer'>● LOCAL</span><button class='btn' style='padding:7px 10px' onclick='openOnlineSetup()'>☁️ Configurar online</button></div></header><main class='wrap'>
 <div class='tabs'><button data-view='mesas' class='active' onclick="view('mesas',this)">Mesas</button><button data-view='cozinha' onclick="view('cozinha',this)">Produção</button><button data-view='caixa' onclick="view('caixa',this)">Caixa</button><button data-view='estoque' onclick="view('estoque',this)">Estoque</button><button data-view='relatorios' onclick="view('relatorios',this)">Relatórios</button><button data-view='usuarios' onclick="view('usuarios',this)">Usuários</button></div>
 <section id='mesas'><div class='grid' id='tables'></div></section>
 <section id='comanda' class='hide'><div style='display:flex;gap:8px;flex-wrap:wrap'><button class='btn' onclick='back()'>← Mesas</button><button id='transferBtn' class='btn' onclick='transferTable()'>⇄ TRANSFERIR MESA</button></div><div class='panel'><h2 id='tableTitle'></h2><div class='cats' id='cats'></div><div class='products' id='products'></div></div><div class='panel'><h3>Comanda</h3><div id='cart'></div><div class='big' id='total'>R$ 0,00</div><button class='btn primary' style='width:100%;margin-top:12px' onclick='sendOrder()'>🧾 CONFERIR E ENVIAR PEDIDO/button></div></section>
@@ -232,7 +232,7 @@ button{color:inherit}
 </main><div id='modal' class='modal hide'><div class='sheet'><div id='modalContent'></div></div></div><script>const catalog = {
     'Espetinhos':[['Pão de Alho',5],['Linguiça Toscana',5],['Linguiça Toscana de Frango',5],['Coxinha de Frango',5],['Linguiça Calabresa',5],['Frango',6],['Moela',6],['Pão de Carne de Sol',6],['Pão com Creme de Queijo',6],['Tulipa de Frango',7],['Queijo Coalho',7],['Carne',7],['Kafta',7],['Coração',7],['Língua',7],['Cupim',8],['Picanha Suína',8],['Camarão',8],['Maçã da Língua',8],['Carneiro',8],['Medalhão de Carne com Bacon',10],['Medalhão de Frango com Bacon',10],['Medalhão de Queijo Coalho',10]], 'Grelhados': [['Filé com Fritas', 50], ['Frango com Fritas', 40], ['Calabresa com Fritas', 40], ['Língua com Macaxeira', 40], ['Batata Frita P', 12], ['Batata Frita G', 20], ['Macaxeira Frita', 15], ['Queijo Coalho com Mel',15], ['Cartola',null]],
     'Caldos/Sopas': [['Sopa de Costela 500 ml', 15], ['Caldo da Casa 500 ml', 15]],
-    'Pastéis Fritos na Hora': [['Pastel de Carne de Sol', 4], ['Pastel de Carne Moída', 4], ['Pastel de Frango', 4], ['Pastel de Queijo', 4]],
+    'Salgados Fritos na Hora': [['Pastel de Carne de Sol', 4], ['Pastel de Carne Moída', 4], ['Pastel de Frango', 4], ['Pastel de Queijo', 4],['Coxinha de Frango (Salgado)',7],['Coxinha de Carne de Sol (Salgado)',7]],
     'Bases': [['Base Pastel', 2], ['Pão na Chapa', 2], ['Base Tapioca', 3], ['Base Cuscuz', 3], ['Base Rap10', 3], ['Muçarela', 4], ['Queijo Coalho', 4], ['Queijo Manteiga', 4], ['Presunto', 4], ['Calabresa', 4], ['Carne Moída', 4], ['Frango recheio', 4], ['Catupiry', 4], ['Cheddar', 4], ['Carne de Sol', 5], ['Bacon', 5], ['Ovo Frito', 2]],
     'Acompanhamentos': [['Molho da Casa', 2.5], ['Vinagrete', 3], ['Farofa', 3], ['Kit Algaroba', 5]],
     'Bebidas': [['KS 290 ml', 5], ['Refrigerante 1 L', 10], ['Litrinho Brahma', 5], ['Litrinho Skol', 5],['Litrinho Petra',5],['Litrinho Itaipava',5], ['Litrinho Original', 6], ['Budweiser long neck', 10], ['Heineken long neck', 12], ['Corona Extra long neck', 12], ['Água sem gás', 3], ['Água com gás', 4], ['Café pequeno', 1], ['Café grande', 3], ['Café com leite', 4], ['Suco 400 ml',6],['Matuta Cristal (Garrafa 300 ml)',40],['Matuta Umburana (Garrafa 300 ml)',40],['Matuta Maçã Verde (Garrafa 300 ml)',40],['Matuta Canela (Garrafa 300 ml)',40],['Matuta Mel & Limão (Garrafa 300 ml)',40],['Matuta Banana (Garrafa 300 ml)',40],['Sam Valle Prata (Garrafa)',38],['Sam Valle Umburana (Garrafa)',38],['Sam Valle Blend de Madeiras (Garrafa)',38],['Serra de Areia (Garrafa 275 ml)',32],['São Tomé Cristal (Garrafa 275 ml)',32],['Ypióca Prata (Lata 350 ml)',20]],
@@ -886,7 +886,7 @@ function sendOrder() {
     renderCart();
     alert('Pedido enviado para produção!');
 }
-function stationOf(name) { if(catalog['Espetinhos'].some(p=>name.startsWith(p[0]))||/^(?:Queijo Coalho com Bacon|Medalhão de Queijo Coalho com Bacon)(?: •|$)/.test(name))
+function stationOf(name) {if(/^Coxinha de (?:Frango|Carne de Sol) \(Salgado\)(?: •|$)/.test(name))return '🍳 Cozinha'; if(catalog['Espetinhos'].some(p=>name.startsWith(p[0]))||/^(?:Queijo Coalho com Bacon|Medalhão de Queijo Coalho com Bacon)(?: •|$)/.test(name))
     return '🔥 Churrasqueira'; if (name.startsWith('Shake') || catalog['Bebidas'].some(p => name.startsWith(p[0])))
     return '🥤 Bebidas & Shakes'; return '🍳 Cozinha'; }
 function elapsed(o) { let mins = Math.max(0, Math.floor((Date.now() - (o.createdAt || Date.now())) / 60000)); return mins < 1 ? 'agora' : mins + ' min'; }
@@ -1522,7 +1522,7 @@ function replenishmentGroup(p) {
         return 'Bebidas';
     if (cat === 'Shakes')
         return 'Shakes';
-    if (cat === 'Bases' || cat === 'Recheios' || cat === 'Tapiocas / Pastéis' || cat === 'Molhos')
+    if (cat === 'Bases' || cat === 'Recheios' || cat === 'Tapiocas / Salgados' || cat === 'Molhos')
         return 'Cozinha / Bases';
     return cat;
 }
@@ -1950,11 +1950,11 @@ function inventoryCategoryName(cat) { let x = (cat || '').toLowerCase(); if (x.i
     return 'Bases'; if (x.includes('reche'))
     return 'Recheios'; if (x.includes('molho'))
     return 'Molhos'; if (x.includes('grelhad') || x.includes('porç') || x.includes('petisco') || x.includes('caldo') || x.includes('sopa'))
-    return 'Grelhados / Caldos'; if (x.includes('tapi') || x.includes('pastel') || x.includes('cuscuz') || x.includes('rap'))
-    return 'Tapiocas / Pastéis'; if (x.includes('descart') || x.includes('embalagem') || x.includes('guardanapo') || x.includes('canudo') || x.includes('tampa'))
+    return 'Grelhados / Caldos'; if (x.includes('salgado') || x.includes('tapi') || x.includes('pastel') || x.includes('cuscuz') || x.includes('rap'))
+    return 'Tapiocas / Salgados'; if (x.includes('descart') || x.includes('embalagem') || x.includes('guardanapo') || x.includes('canudo') || x.includes('tampa'))
     return 'Descartáveis'; if (x.includes('limpeza') || x.includes('divers'))
     return 'Limpeza / Diversos'; return cat || 'Outros'; }
-function inventoryCategoryIcon(c) { return { 'Espetos': '🍢', 'Bebidas': '🥤', 'Shakes': '🥤', 'Insumos': '🧂', 'Bases': '🥣', 'Recheios': '🧀', 'Molhos': '🥫', 'Grelhados / Caldos': '🍟', 'Tapiocas / Pastéis': '🥟', 'Descartáveis': '🥤', 'Limpeza / Diversos': '🧽' }[c] || '📦'; }
+function inventoryCategoryIcon(c) { return { 'Espetos': '🍢', 'Bebidas': '🥤', 'Shakes': '🥤', 'Insumos': '🧂', 'Bases': '🥣', 'Recheios': '🧀', 'Molhos': '🥫', 'Grelhados / Caldos': '🍟', 'Tapiocas / Salgados': '🥟', 'Descartáveis': '🥤', 'Limpeza / Diversos': '🧽' }[c] || '📦'; }
 function isGenericShakeSize(p) {
     let k = String((p === null || p === void 0 ? void 0 : p.key) || '').trim().toLowerCase();
     return /^shake\s*(300|500)\s*ml$/.test(k) || /^(300|500)\s*ml$/.test(k);
@@ -2058,7 +2058,7 @@ function ensureShakeStockUnit(p) { let x = state.inventory.items[p.key]; if (!x)
     x.min = 500;
     x.gramsMigrated = true;
 } x.stockUnit = 'g'; }
-function inventoryCategoryHome(rows) { rows = rows.filter(p => !isGenericShakeSize(p)); let cats = {}; rows.forEach(p => { let c = inventoryCategoryName(p.cat); (cats[c] = cats[c] || []).push(p); }); let order = ['Espetos', 'Bebidas', 'Shakes', 'Bases', 'Recheios', 'Molhos', 'Grelhados / Caldos', 'Tapiocas / Pastéis', 'Descartáveis', 'Limpeza / Diversos'], keys = [...order.filter(x => cats[x]), ...Object.keys(cats).filter(x => !order.includes(x))]; return `<div class=panel><h2>📦 Estoque por categoria</h2><div class=muted>Toque na categoria para visualizar os produtos.</div></div><div class=inventory-category-grid>${keys.map(c => `<button class=inventory-category-card onclick='openInventoryCategory(${JSON.stringify(c)})'><span class=cat-icon>${inventoryCategoryIcon(c)}</span><b>${esc(c)}</b><div class=muted>📦 ${cats[c].length} produtos ›</div></button>`).join('')}</div>`; }
+function inventoryCategoryHome(rows) { rows = rows.filter(p => !isGenericShakeSize(p)); let cats = {}; rows.forEach(p => { let c = inventoryCategoryName(p.cat); (cats[c] = cats[c] || []).push(p); }); let order = ['Espetos', 'Bebidas', 'Shakes', 'Bases', 'Recheios', 'Molhos', 'Grelhados / Caldos', 'Tapiocas / Salgados', 'Descartáveis', 'Limpeza / Diversos'], keys = [...order.filter(x => cats[x]), ...Object.keys(cats).filter(x => !order.includes(x))]; return `<div class=panel><h2>📦 Estoque por categoria</h2><div class=muted>Toque na categoria para visualizar os produtos.</div></div><div class=inventory-category-grid>${keys.map(c => `<button class=inventory-category-card onclick='openInventoryCategory(${JSON.stringify(c)})'><span class=cat-icon>${inventoryCategoryIcon(c)}</span><b>${esc(c)}</b><div class=muted>📦 ${cats[c].length} produtos ›</div></button>`).join('')}</div>`; }
 function openInventoryCategory(c) { inventoryViewCategory = c; renderInventory(); }
 function closeInventoryCategory() { inventoryViewCategory = null; renderInventory(); }
 function shakeStockAdjust(key, delta) { ensureInventory(); let x = state.inventory.items[key]; if (!x)
@@ -2467,7 +2467,7 @@ function reportStockSection(key, x) {
         return 'Recheios de Base';
     return c === 'Bebidas' ? 'Outras Bebidas' : c;
 }
-function reportStockIcon(sec) { return { 'Espetos': '🍢', 'Shakes': '🥤', 'Sucos': '🧃', 'Refrigerantes': '🥤', 'Cervejas': '🍺', 'Águas': '💧', 'Cafés': '☕', 'Insumos': '🧂', 'Bases': '🫓', 'Recheios de Base': '🧀', 'Molhos': '🥫', 'Grelhados / Caldos': '🍟', 'Tapiocas / Pastéis': '🥟', 'Descartáveis': '🥤' }[sec] || inventoryCategoryIcon(sec); }
+function reportStockIcon(sec) { return { 'Espetos': '🍢', 'Shakes': '🥤', 'Sucos': '🧃', 'Refrigerantes': '🥤', 'Cervejas': '🍺', 'Águas': '💧', 'Cafés': '☕', 'Insumos': '🧂', 'Bases': '🫓', 'Recheios de Base': '🧀', 'Molhos': '🥫', 'Grelhados / Caldos': '🍟', 'Tapiocas / Salgados': '🥟', 'Descartáveis': '🥤' }[sec] || inventoryCategoryIcon(sec); }
 function reportStockUnit(key, x) {
     let sec = reportStockSection(key, x), q = Number((x === null || x === void 0 ? void 0 : x.qty) || 0);
     if (sec === 'Shakes' || (x === null || x === void 0 ? void 0 : x.stockUnit) === 'g')
@@ -2489,7 +2489,7 @@ function reportStockHtml() {
             continue;
         (groups[sec] || (groups[sec] = [])).push([key, x]);
     }
-    const order = ['Espetos', 'Shakes', 'Sucos', 'Refrigerantes', 'Cervejas', 'Águas', 'Cafés', 'Insumos', 'Bases', 'Recheios de Base', 'Molhos', 'Grelhados / Caldos', 'Tapiocas / Pastéis', 'Descartáveis', 'Outras Bebidas', 'Limpeza / Diversos', 'Outros'];
+    const order = ['Espetos', 'Shakes', 'Sucos', 'Refrigerantes', 'Cervejas', 'Águas', 'Cafés', 'Insumos', 'Bases', 'Recheios de Base', 'Molhos', 'Grelhados / Caldos', 'Tapiocas / Salgados', 'Descartáveis', 'Outras Bebidas', 'Limpeza / Diversos', 'Outros'];
     return Object.entries(groups).sort((a, b) => { let ia = order.indexOf(a[0]), ib = order.indexOf(b[0]); return (ia < 0 ? 999 : ia) - (ib < 0 ? 999 : ib) || a[0].localeCompare(b[0], 'pt-BR'); }).map(([sec, rows]) => `<h3>${reportStockIcon(sec)} ${esc(sec)}</h3><div class=panel>${rows.sort((a, b) => a[0].localeCompare(b[0], 'pt-BR')).map(([key, x]) => `<div class=cart-row><span>${esc(x.name || key)}</span><b>${reportStockUnit(key, x)}</b></div>`).join('')}</div>`).join('') || '<div class=panel>Sem estoque cadastrado.</div>';
 }
 function reportMovementQty(m) {
