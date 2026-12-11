@@ -177,7 +177,7 @@ button{color:inherit}
  <label>Senha</label><input id='loginPassword' type='password' autocomplete='current-password' placeholder='Sua senha'>
  <button id='loginBtn' class='btn primary' style='width:100%;margin-top:4px' onclick='loginUser()'>ENTRAR</button>
  <div class='muted' style='margin-top:12px'>Os acessos são definidos pelo administrador.</div>
-</div></div><header><div class='brand'>🌳 Algaroba <span>Shakes Grills</span></div><div class='sub'>COMANDAS 2.9.7.137 • CATÁLOGO CENTRAL</div><div class='userbadge'>👤 <b id='loggedUser'>Não autenticado</b><span id='loggedRole' class='syncpill'>—</span><button class='logoutbtn' onclick='logoutUser()'>SAIR</button><a id='adminAccessLink' class='logoutbtn' style='display:none;color:white;text-decoration:none' href='./index.html?acesso=admin&amp;atualizar=127'>ACESSO ADMINISTRATIVO</a></div><div class='operatorbar'><label for='deviceMode'>📱 Este aparelho</label><select id='deviceMode' onchange='setDeviceMode(this.value)'><option>Completo</option><option>Atendimento</option><option>Churrasqueira</option><option>Cozinha</option><option>Bebidas & Shakes</option><option>Caixa</option></select></div><div class='syncbar'><span id='syncStatus' class='syncpill offline' onclick='showCloudError()' style='cursor:pointer'>● LOCAL</span><button class='btn' style='padding:7px 10px' onclick='openOnlineSetup()'>☁️ Configurar online</button></div></header><main class='wrap'>
+</div></div><header><div class='brand'>🌳 Algaroba <span>Shakes Grills</span></div><div class='sub'>COMANDAS 2.9.7.138 • CATÁLOGO CENTRAL</div><div class='userbadge'>👤 <b id='loggedUser'>Não autenticado</b><span id='loggedRole' class='syncpill'>—</span><button class='logoutbtn' onclick='logoutUser()'>SAIR</button><a id='adminAccessLink' class='logoutbtn' style='display:none;color:white;text-decoration:none' href='./index.html?acesso=admin&amp;atualizar=127'>ACESSO ADMINISTRATIVO</a></div><div class='operatorbar'><label for='deviceMode'>📱 Este aparelho</label><select id='deviceMode' onchange='setDeviceMode(this.value)'><option>Completo</option><option>Atendimento</option><option>Churrasqueira</option><option>Cozinha</option><option>Bebidas & Shakes</option><option>Caixa</option></select></div><div class='syncbar'><span id='syncStatus' class='syncpill offline' onclick='showCloudError()' style='cursor:pointer'>● LOCAL</span><button class='btn' style='padding:7px 10px' onclick='openOnlineSetup()'>☁️ Configurar online</button></div></header><main class='wrap'>
 <div class='tabs'><button data-view='mesas' class='active' onclick="view('mesas',this)">Mesas</button><button data-view='cozinha' onclick="view('cozinha',this)">Produção</button><button data-view='caixa' onclick="view('caixa',this)">Caixa</button><button data-view='estoque' onclick="view('estoque',this)">Estoque</button><button data-view='relatorios' onclick="view('relatorios',this)">Relatórios</button><button data-view='usuarios' onclick="view('usuarios',this)">Usuários</button></div>
 <section id='mesas'><div class='grid' id='tables'></div></section>
 <section id='comanda' class='hide'><div style='display:flex;gap:8px;flex-wrap:wrap'><button class='btn' onclick='back()'>← Mesas</button><button id='transferBtn' class='btn' onclick='transferTable()'>⇄ TRANSFERIR MESA</button></div><div class='panel'><h2 id='tableTitle'></h2><div class='cats' id='cats'></div><div class='products' id='products'></div></div><div class='panel'><h3>Comanda</h3><div id='cart'></div><div class='big' id='total'>R$ 0,00</div><button class='btn primary' style='width:100%;margin-top:12px' onclick='sendOrder()'>🧾 CONFERIR E ENVIAR PEDIDO/button></div></section>
@@ -1628,7 +1628,7 @@ function reportMovementQty(m){
 
 /* Painel gerencial de turnos e produtos: somente leitura, sem alterações no caixa. */
 function intelligenceTime(s,defaultMinutes){
- const m=/^(\\d{2}):(\\d{2})$/.exec(String(s||''));
+ const m=/^(\d{2}):(\d{2})$/.exec(String(s||''));
  if(!m)return defaultMinutes;
  const n=Number(m[1])*60+Number(m[2]);return n>=0&&n<1440?n:defaultMinutes;
 }
@@ -1641,12 +1641,61 @@ function intelligenceShiftOf(date,start){
  return d.getHours()*60+d.getMinutes()<start?1:2;
 }
 function algarobaReconciledTurn(sale){return ["2026-11-16T23:56:54.404Z","2026-11-16T23:57:02.662Z","2026-11-16T23:57:09.810Z","2026-11-16T23:57:14.849Z"].includes(sale?.closedAt)?1:["2026-11-16T21:12:28.057Z","2026-11-17T00:00:17.679Z","2026-11-17T00:00:24.871Z"].includes(sale?.closedAt)?2:null;}
+
+function salesHistoricalStats(history,dayOf,turnOf,asOf){
+ const months=new Map(),days=new Map(),best=[null,null],largest=[null,null];let count=0;
+ for(const v of history||[]){
+  if(!v||v.voided)continue;
+  const day=dayOf(v),n=Number(v.total),turn=turnOf(v);
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(day)||v.total==null||v.total===''||!Number.isFinite(n)||n<0||day>asOf)continue;
+  const cents=Math.round(n*100),key=day.slice(0,7);
+  const m=months.get(key)||{key,cents:0,count:0,turns:[{cents:0,count:0},{cents:0,count:0}],unknown:{cents:0,count:0},max:null};
+  m.cents+=cents;m.count++;count++;
+  if(!m.max||cents>m.max.cents)m.max={sale:v,cents,day};
+  if(turn===1||turn===2){
+   const j=turn-1;m.turns[j].cents+=cents;m.turns[j].count++;
+   const dk=day+'|'+turn,d=days.get(dk)||{day,turn,cents:0,count:0};
+   d.cents+=cents;d.count++;days.set(dk,d);
+   if(!largest[j]||cents>largest[j].cents)largest[j]={sale:v,cents,day};
+  }else{m.unknown.cents+=cents;m.unknown.count++;}
+  months.set(key,m);
+ }
+ for(const d of days.values()){let j=d.turn-1;if(!best[j]||d.cents>best[j].cents||d.cents===best[j].cents&&d.day<best[j].day)best[j]=d;}
+ const chronological=[...months.values()].sort((a,b)=>a.key.localeCompare(b.key));
+ const first=chronological[0]?.key, current=asOf.slice(0,7);
+ for(const m of chronological){
+  let y=Number(m.key.slice(0,4)),mo=Number(m.key.slice(5,7));if(mo===1){y--;mo=12}else mo--;
+  const prev=months.get(y+'-'+String(mo).padStart(2,'0'));
+  m.partial=m.key===current||m.key===first;
+  m.growth=prev&&prev.cents>0&&!m.partial&&prev.key!==first?(m.cents-prev.cents)/prev.cents*100:null;
+ }
+ return {months:chronological.sort((a,b)=>b.cents-a.cents||a.key.localeCompare(b.key)),best,largest,count};
+}
+function intelligenceHistoricalTurn(v,start){
+ const reconciled=algarobaReconciledTurn(v);if(reconciled)return reconciled;
+ const d=new Date(v.closedAt);if(!Number.isFinite(d.getTime()))return -1;
+ const calendar=cashReceiptDay(v.closedAt),operational=algarobaOperationalDay(v);
+ if(operational&&calendar&&operational<calendar)return 2;
+ const p=new Intl.DateTimeFormat('en-GB',{timeZone:'America/Fortaleza',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(d);
+ const hh=Number(p.find(x=>x.type==='hour')?.value),mm=Number(p.find(x=>x.type==='minute')?.value);
+ return Number.isFinite(hh+mm)?(hh*60+mm<start?1:2):-1;
+}
+function intelligenceHistoryHtml(cfg){
+ const today=cashReceiptDay(new Date()),stats=salesHistoricalStats(state.history||[],algarobaOperationalDay,v=>intelligenceHistoricalTurn(v,cfg.start),today);
+ const money=c=>brl(c/100),date=k=>k.split('-').reverse().join('/'),month=k=>k.slice(5)+'/'+k.slice(0,4);
+ const row=(label,value)=>'<div class="cart-row"><span>'+esc(label)+'</span><b>'+esc(value)+'</b></div>';
+ const saleLabel=m=>m?histSaleLabel(m.sale)+' • '+date(m.day)+' • '+money(m.cents):'Sem vendas';
+ const recordCards=[0,1].map(j=>{const d=stats.best[j],v=stats.largest[j];return '<div class="panel"><b>'+(j+1)+'º turno • Recordes históricos</b>'+row('Melhor dia',d?date(d.day)+' • '+money(d.cents):'Sem vendas')+row('Comandas no dia',d?String(d.count):'—')+row('Maior comanda',saleLabel(v))+'</div>'}).join('');
+ const rankTurn=[0,1].map(j=>{const ordered=stats.months.filter(m=>m.turns[j].count).slice().sort((a,b)=>b.turns[j].cents-a.turns[j].cents||a.key.localeCompare(b.key));return '<div class="panel"><b>'+(j+1)+'º turno • Ranking mensal</b>'+(ordered.map((m,i)=>row((i+1)+'. '+month(m.key)+(m.partial?' *':''),money(m.turns[j].cents))).join('')||'Sem vendas')+'</div>'}).join('');
+ const rows=stats.months.map((m,i)=>'<div class="panel"><h3 style="margin:0">'+(i+1)+'º • '+month(m.key)+(m.partial?' *':'')+' — '+money(m.cents)+'</h3>'+row('Comandas finalizadas',String(m.count))+row('1º turno',money(m.turns[0].cents)+' • '+m.turns[0].count+' vendas')+row('2º turno',money(m.turns[1].cents)+' • '+m.turns[1].count+' vendas')+(m.unknown.count?row('Turno não identificado',money(m.unknown.cents)+' • '+m.unknown.count+' vendas'):'')+row('Maior comanda',saleLabel(m.max))+row('Variação sobre mês anterior',m.growth===null?'Não comparável':(m.growth>0?'+':'')+m.growth.toFixed(1).replace('.',',')+'%')+'</div>').join('');
+ return '<h3>🏆 Ranking histórico — todos os meses</h3><div class="panel"><b>'+stats.count+' vendas finalizadas no histórico disponível</b><div class="muted">Independente do período e do filtro de turno acima. Considera o dia operacional do caixa e a virada de turno configurada. Exclui vendas anuladas. * Primeiro mês disponível e mês atual podem estar incompletos; não entram nas comparações percentuais. Meses sem registros não são considerados zero.</div></div>'+(rows||'<div class="panel">Sem vendas registradas.</div>')+'<h3>Ranking mensal por turno</h3><div class="grid">'+rankTurn+'</div><h3>Recordes diários e individuais por turno</h3><div class="grid">'+recordCards+'</div>';
+}
 function intelligenceDashboard(a,b){
  const cfg=intelligenceShiftSettings(),all=moduleSales(a,b);
- const filtered=all.filter(v=>cfg.filter==='all'||String((algarobaReconciledTurn(v)||intelligenceShiftOf(v.closedAt,cfg.start)))===cfg.filter);
+ const filtered=all.filter(v=>cfg.filter==='all'||String(intelligenceHistoricalTurn(v,cfg.start))===cfg.filter);
  const amount=x=>Number(x.total||0),sum=xs=>xs.reduce((n,x)=>n+amount(x),0);
  const money=x=>brl(x),total=sum(filtered),days=new Map(),weekdays=new Map(),hours=new Map(),operators=new Map(),methods=new Map(),products=new Map(),cats=new Map();
- const shifts=[all.filter(v=>(algarobaReconciledTurn(v)||intelligenceShiftOf(v.closedAt,cfg.start))===1),all.filter(v=>(algarobaReconciledTurn(v)||intelligenceShiftOf(v.closedAt,cfg.start))===2)];
+ const shifts=[all.filter(v=>intelligenceHistoricalTurn(v,cfg.start)===1),all.filter(v=>intelligenceHistoricalTurn(v,cfg.start)===2)];
  const dateKey=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
  const weekdayNames=['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'];
  let units=0,cmv=0,costKnown=0;
@@ -1694,9 +1743,9 @@ function intelligenceDashboard(a,b){
  const hourRows=[...hours.values()].sort((x,y)=>y.total-x.total).map(x=>'<div class="cart-row"><span>'+esc(x.name)+' • '+x.count+' venda(s)</span><b>'+money(x.total)+'</b></div>').join('');
  const cancellationCount=(state.cancellations||[]).filter(c=>{let d=new Date(c.at);return d>=a&&d<=b}).length;
  const netNotice='Valores de vendas finalizadas. Recebimentos posteriores de contas a prazo não são somados novamente ao faturamento.';
- return '<div class="panel"><b>'+esc(modulePeriodTitle(a,b))+' • '+selectedShift+'</b><div class="muted">1º turno: 00:00–'+range(cfg.start-1)+' | 2º turno: '+range(cfg.start)+'–23:59. Ajuste a virada do turno no filtro.</div></div>'+
+ return '<div class="panel"><b>'+esc(modulePeriodTitle(a,b))+' • '+selectedShift+'</b><div class="muted">1º turno: 00:00–'+range(cfg.start-1)+' | 2º turno: '+range(cfg.start)+'–23:59. Ajuste a virada do turno no filtro. Vendas após a meia-noite vinculadas ao dia operacional anterior permanecem no 2º turno.</div></div>'+
  '<div class="grid">'+simple('Faturamento',money(total))+simple('Vendas finalizadas',filtered.length)+simple('Ticket médio',money(filtered.length?total/filtered.length:0))+simple('Produtos vendidos',units)+simple('Dias com vendas',days.size)+simple('Média por dia com vendas',money(days.size?total/days.size:0))+'</div>'+
- '<h3>Comparativo dos turnos</h3><div class="grid">'+splitRows+'</div>'+
+ '<h3>Comparativo dos turnos</h3><div class="grid">'+splitRows+'</div>'+intelligenceHistoryHtml(cfg)+
  '<h3>Desempenho</h3>'+detail+saleCard+
  ranking('🏆 Dez produtos mais vendidos (quantidade)',topQty,'qty')+
  ranking('💰 Dez produtos com maior faturamento',topRevenue,'revenue')+
