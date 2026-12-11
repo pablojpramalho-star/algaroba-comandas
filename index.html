@@ -177,12 +177,12 @@ button{color:inherit}
  <label>Senha</label><input id='loginPassword' type='password' autocomplete='current-password' placeholder='Sua senha'>
  <button id='loginBtn' class='btn primary' style='width:100%;margin-top:4px' onclick='loginUser()'>ENTRAR</button>
  <div class='muted' style='margin-top:12px'>Os acessos são definidos pelo administrador.</div>
-</div></div><header><div class='brand'>🌳 Algaroba <span>Shakes Grills</span></div><div class='sub'>COMANDAS 2.9.7.136 • CATÁLOGO CENTRAL</div><div class='userbadge'>👤 <b id='loggedUser'>Não autenticado</b><span id='loggedRole' class='syncpill'>—</span><button class='logoutbtn' onclick='logoutUser()'>SAIR</button><a id='adminAccessLink' class='logoutbtn' style='display:none;color:white;text-decoration:none' href='./index.html?acesso=admin&amp;atualizar=127'>ACESSO ADMINISTRATIVO</a></div><div class='operatorbar'><label for='deviceMode'>📱 Este aparelho</label><select id='deviceMode' onchange='setDeviceMode(this.value)'><option>Completo</option><option>Atendimento</option><option>Churrasqueira</option><option>Cozinha</option><option>Bebidas & Shakes</option><option>Caixa</option></select></div><div class='syncbar'><span id='syncStatus' class='syncpill offline' onclick='showCloudError()' style='cursor:pointer'>● LOCAL</span><button class='btn' style='padding:7px 10px' onclick='openOnlineSetup()'>☁️ Configurar online</button></div></header><main class='wrap'>
+</div></div><header><div class='brand'>🌳 Algaroba <span>Shakes Grills</span></div><div class='sub'>COMANDAS 2.9.7.137 • CATÁLOGO CENTRAL</div><div class='userbadge'>👤 <b id='loggedUser'>Não autenticado</b><span id='loggedRole' class='syncpill'>—</span><button class='logoutbtn' onclick='logoutUser()'>SAIR</button><a id='adminAccessLink' class='logoutbtn' style='display:none;color:white;text-decoration:none' href='./index.html?acesso=admin&amp;atualizar=127'>ACESSO ADMINISTRATIVO</a></div><div class='operatorbar'><label for='deviceMode'>📱 Este aparelho</label><select id='deviceMode' onchange='setDeviceMode(this.value)'><option>Completo</option><option>Atendimento</option><option>Churrasqueira</option><option>Cozinha</option><option>Bebidas & Shakes</option><option>Caixa</option></select></div><div class='syncbar'><span id='syncStatus' class='syncpill offline' onclick='showCloudError()' style='cursor:pointer'>● LOCAL</span><button class='btn' style='padding:7px 10px' onclick='openOnlineSetup()'>☁️ Configurar online</button></div></header><main class='wrap'>
 <div class='tabs'><button data-view='mesas' class='active' onclick="view('mesas',this)">Mesas</button><button data-view='cozinha' onclick="view('cozinha',this)">Produção</button><button data-view='caixa' onclick="view('caixa',this)">Caixa</button><button data-view='estoque' onclick="view('estoque',this)">Estoque</button><button data-view='relatorios' onclick="view('relatorios',this)">Relatórios</button><button data-view='usuarios' onclick="view('usuarios',this)">Usuários</button></div>
 <section id='mesas'><div class='grid' id='tables'></div></section>
 <section id='comanda' class='hide'><div style='display:flex;gap:8px;flex-wrap:wrap'><button class='btn' onclick='back()'>← Mesas</button><button id='transferBtn' class='btn' onclick='transferTable()'>⇄ TRANSFERIR MESA</button></div><div class='panel'><h2 id='tableTitle'></h2><div class='cats' id='cats'></div><div class='products' id='products'></div></div><div class='panel'><h3>Comanda</h3><div id='cart'></div><div class='big' id='total'>R$ 0,00</div><button class='btn primary' style='width:100%;margin-top:12px' onclick='sendOrder()'>🧾 CONFERIR E ENVIAR PEDIDO/button></div></section>
 <section id='cozinha' class='hide'><h2>🔥 Produção</h2><div class='prod-tabs' id='prodTabs'></div><div id='kitchen'></div></section>
-<section id='caixa' class='hide'><h2>💰 Caixa</h2><div id='cashStatus'></div>
+<section id='caixa' class='hide'><h2>💰 Caixa</h2><button class="btn primary" style="width:100%;margin:8px 0" onclick="openCashHistoricalReceipts()">📄 2ª VIA DE COMANDAS</button><div id='cashStatus'></div>
 <div class='grid'>
  <div class='panel'><div class='muted'>💵 Abertura</div><div class='big' id='cashOpening'>R$ 0,00</div></div>
  <div class='panel'><div class='muted'>🧾 Vendas do turno</div><div class='big' id='revenue'>R$ 0,00</div></div>
@@ -1394,8 +1394,30 @@ function historicalSaleReceipt(x){
  '<h3>Itens consumidos</h3><table style="width:100%;border-collapse:collapse;font-size:13px"><thead><tr style="background:#f1f3f1"><th style="text-align:left;padding:8px 4px">Produto</th><th style="text-align:right;padding:8px 4px">Qtd.</th><th style="text-align:right;padding:8px 4px">Unitário</th><th style="text-align:right;padding:8px 4px">Total</th></tr></thead><tbody>'+ (trs||'<tr><td colspan="4">Itens não registrados no histórico.</td></tr>')+'</tbody></table>'+
  '<div class="panel">'+(items.length&&amounts&&Math.abs(subtotal-total)>.005?row('Soma dos itens registrados',money(subtotal))+'<div class="muted">O total abaixo é o valor original registrado na comanda.</div>':'')+row('TOTAL DA COMANDA',money(x.total))+'<h3>Pagamento registrado</h3>'+(payments.length?payments.map(p=>row(p.method||'Não identificado',money(p.value))).join(''): '<div class="muted">Forma de pagamento não registrada.</div>')+'</div><div class="muted">Segunda via emitida em '+esc(date(new Date()))+' • Obrigado pela preferência!</div>';
 }
+function canPrintHistoricalSale(){
+ return !!authProfile && authProfile.ativo!==false && canView('caixa') && ['administrador','gerente','caixa','atendimento'].includes(authProfile.perfil);
+}
+function cashReceiptDay(value){
+ const d=new Date(value);if(!value||!Number.isFinite(d.getTime()))return '';
+ const parts=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Fortaleza',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(d);
+ const p={};parts.forEach(x=>{p[x.type]=x.value});return p.year+'-'+p.month+'-'+p.day;
+}
+function openCashHistoricalReceipts(){
+ if(!canPrintHistoricalSale())return alert('Acesso restrito.');
+ document.getElementById('modalContent').innerHTML='<h2>📄 2ª via de comandas</h2><p class="muted">Consulte vendas finalizadas. A emissão não altera caixa, estoque ou vendas.</p><label for="cashReceiptDate">Data da compra (vazio = todas)</label><input id="cashReceiptDate" type="date" value="'+cashReceiptDay(new Date())+'" onchange="renderCashHistoricalReceipts()"><label for="cashReceiptQuery">Mesa, senha, item ou valor</label><input id="cashReceiptQuery" placeholder="Ex.: Mesa 2 85,00" oninput="renderCashHistoricalReceipts()"><div id="cashReceiptResults"></div><button class="btn" onclick="closeModal()">FECHAR</button>';
+ document.getElementById('modal').classList.remove('hide');renderCashHistoricalReceipts();
+}
+function renderCashHistoricalReceipts(){
+ if(!canPrintHistoricalSale())return;
+ const box=document.getElementById('cashReceiptResults');if(!box)return;
+ const day=document.getElementById('cashReceiptDate').value;
+ const normalize=v=>String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
+ const terms=normalize(document.getElementById('cashReceiptQuery').value).split(/\s+/).filter(Boolean);
+ const list=(state.history||[]).filter(x=>!x.voided&&(!day||cashReceiptDay(x.closedAt)===day||x.businessDate===day)&&terms.every(t=>normalize(historicalSaleSearchText(x)).includes(t))).sort((a,b)=>new Date(b.closedAt)-new Date(a.closedAt));
+ box.innerHTML='<p class="muted">'+list.length+' comanda(s) localizada(s)'+(list.length>100?' • mostrando 100; refine a busca':'')+'</p>'+list.slice(0,100).map(x=>'<div class="panel"><div class="cart-row"><span><b>'+esc(histSaleLabel(x))+'</b><div class="muted">'+esc(new Date(x.closedAt).toLocaleString('pt-BR',{timeZone:'America/Fortaleza'}))+'</div></span><b>'+esc(brl(Number(x.total||0)))+'</b></div>'+historicalSalePdfButton(x)+'</div>').join('');
+}
 function printHistoricalSale(ref){
- if(!(adminOnly()||authProfile?.perfil==='gerente'))return alert('Acesso restrito.');
+ if(!canPrintHistoricalSale())return alert('Acesso restrito.');
  const x=(state.history||[]).find(v=>!v.voided&&historicalSaleRef(v)===ref);
  if(!x)return alert('Comanda não localizada ou alterada. Gere novamente o relatório e selecione a venda.');
  return openPrintableReport('Comanda - '+histSaleLabel(x),historicalSaleReceipt(x));

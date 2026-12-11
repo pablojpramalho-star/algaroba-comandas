@@ -1,4 +1,4 @@
-const CACHE = 'algaroba-shell-2.9.7.136-pdf-comanda';
+const CACHE = 'algaroba-shell-2.9.7.137-segunda-via-caixa';
 
 const SHELL = [
   './',
