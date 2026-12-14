@@ -1,5 +1,6 @@
 (function installBeerNamesV66(){
  const aliases={
+  "Budweiser long neck":"Long Neck Budweiser","Corona Extra long neck":"Long Neck Corona Extra","Eisenbahn Pilsen — Long Neck 355 ml":"Long Neck Eisenbahn Pilsen","Heineken long neck":"Long Neck Heineken","Império Ultra — Long Neck 330 ml":"Long Neck Império Ultra","Stella Artois — Long Neck":"Long Neck Stella Artois","Corona Extra — Lata 330 ml":"Lata Corona Extra","Heineken Original — Lata 350 ml":"Lata Heineken Original",
   'Brahma litrinho':'Litrinho Brahma',
   'Skol litrinho':'Litrinho Skol',
   'Original litrinho':'Litrinho Original',

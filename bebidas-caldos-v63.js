@@ -49,7 +49,7 @@
    const n=String(name||'');
    if(/^(?:Matuta|Sam Valle|Serra de Areia|São Tomé|Ypióca|Ipioca|Cachaça|Pit[uú]|Vodka|Whisk(?:y|e)y|Gin\b|Rum\b|Tequila|Conhaque|Licor)/i.test(n))return 'Cachaças e Destilados';
    if(/^(?:Lata (?:Coca-Cola|Fanta)|(?:Coca-Cola|Fanta).*Lata 350 ml|KS\s*290\s*ml|Refrigerante\s*1\s*L|Refrigerante\b)/i.test(n))return 'Refrigerantes';
-   if(/(?:litrinho|long neck|cerveja)/i.test(n))return 'Cervejas';
+   if(/(?:litrinho|long neck|cerveja|^(?:Lata (?:Corona|Heineken))|(?:Corona|Heineken).*Lata)/i.test(n))return 'Cervejas';
    if(/^Água\b/i.test(n))return 'Águas';
    if(/^Café(?:\s|$)/i.test(n))return 'Cafés';
    if(/^Suco\b/i.test(n))return 'Sucos';
@@ -72,6 +72,7 @@
      sections.forEach(group=>{
        if(selectedGroup!=='Todas'&&selectedGroup!==group)return;
        const matches=drinks.map((p,i)=>({p,node:products[i]})).filter(x=>drinkGroup(x.p[0])===group);
+       if(group==='Cervejas'){const rank=n=>/^Litrinho /i.test(n)?0:/^Long Neck /i.test(n)?1:/^Lata /i.test(n)?2:3;matches.sort((a,b)=>rank(a.p[0])-rank(b.p[0])||a.p[0].localeCompare(b.p[0],'pt-BR'));}
        if(!matches.length)return;
        const title=document.createElement('div');
        title.className='beverage-group-head';
