@@ -771,7 +771,7 @@ function showCat(c,b){
  }
  redraw();
 }
-function pushCart(name, price, components = null) { if(price===null||!Number.isFinite(price))return alert('Preço ainda não definido.'); let comps = components || [stockKey(name)]; let cost = comps.reduce((a, k) => a + Number((state.inventory.items[k] || {}).cost || 0), 0); let x = cart.find(x => x.name === name && x.price === price); x ? x.qty++ : cart.push({name,price,qty:1,cost,stockComponents:comps,skewerLine:skewerLineForName(name)}); renderCart(); }
+function pushCart(name, price, components = null) { if(price===null||!Number.isFinite(price))return alert('Preço ainda não definido.'); let comps = (components || [stockKey(name)]).map(canStockAlias); let cost = comps.reduce((a, k) => a + Number((state.inventory.items[k] || {}).cost || 0), 0); let x = cart.find(x => x.name === name && x.price === price); x ? x.qty++ : cart.push({name,price,qty:1,cost,stockComponents:comps,skewerLine:skewerLineForName(name)}); renderCart(); }
 function closeModal() { document.getElementById('modal').classList.add('hide'); document.getElementById('modalContent').innerHTML = ''; }
 function add(c, i) { let p = catalog[c][i], name = p[0], price = p[1]; if(price===null||!Number.isFinite(price))return alert('Produto em breve — preço a definir.'); if (c === 'Combos') return chooseCombo(name, price); if (c === 'Shakes')
     return chooseShake(name, price); if (c === 'Bases' && name.includes('(base)'))
@@ -998,7 +998,7 @@ async function confirmCancelCashComanda() {
     if (produced) {
         ensureInventory();
         for (const it of items) {
-            for (const k of (it.stockComponents || [stockKey(it.name)])) {
+            for (const k of (it.stockComponents || [stockKey(it.name)]).map(canStockAlias)) {
                 let inv = state.inventory.items[k];
                 if (!inv || inv.track === false)
                     continue;
@@ -1609,6 +1609,7 @@ async function shareClosureWhatsApp() { let c = window.lastCashClosure; if (!c)
             return;
     }
 } window.open('https://wa.me/?text=' + encodeURIComponent(t), '_blank'); }
+function canStockAlias(k){return {"Coca-Cola Original — Lata 350 ml":"Lata Coca-Cola Original","Coca-Cola Zero — Lata 350 ml":"Lata Coca-Cola Zero","Fanta Uva — Lata 350 ml":"Lata Fanta Uva"}[k]||k;}
 function stockKey(name) {
  const oldCanNames={"Coca-Cola Original — Lata 350 ml":"Lata Coca-Cola Original","Coca-Cola Zero — Lata 350 ml":"Lata Coca-Cola Zero","Fanta Uva — Lata 350 ml":"Lata Fanta Uva"};let canName=String(name||'').split(' • ')[0].trim();if(oldCanNames[canName])return oldCanNames[canName];
  if(String(name||'').split(' • ')[0].trim()==='Macaxeira Frita')return 'Macaxeira Frita G';
@@ -1740,7 +1741,7 @@ function inventoryConsume(it) {
     if (/^Tapioca \(base\)/i.test(saleName)) {
         consumeRaw('Goma de Tapioca', 70 * saleQty, 'Consumo automático • Tapioca • 70 g por base');
     }
-    for (const k of (it.stockComponents || [stockKey(it.name)])) {
+    for (const k of (it.stockComponents || [stockKey(it.name)]).map(canStockAlias)) {
         let x = state.inventory.items[k];
         if (!x || x.track === false)
             continue;
@@ -1764,7 +1765,7 @@ function inventoryReturn(it, reason) { ensureInventory(); let z = [it === null |
     return;
 } let saleName = String((it === null || it === void 0 ? void 0 : it.name) || ''), saleQty = Number((it === null || it === void 0 ? void 0 : it.qty) || 1); if (/^Suco 400 ml/i.test(saleName))
     returnRaw('Açúcar', 50 * saleQty, reason || 'Retorno de açúcar • suco'); if (/^Tapioca \(base\)/i.test(saleName))
-    returnRaw('Goma de Tapioca', 70 * saleQty, reason || 'Retorno de goma • tapioca'); for (const k of (it.stockComponents || [stockKey(it.name)])) {
+    returnRaw('Goma de Tapioca', 70 * saleQty, reason || 'Retorno de goma • tapioca'); for (const k of (it.stockComponents || [stockKey(it.name)]).map(canStockAlias)) {
     let x = state.inventory.items[k];
     if (!x || x.track === false)
         continue;
@@ -2290,7 +2291,7 @@ async function confirmAdminVoidSale() {
     else {
         ensureInventory();
         for (const it of (x.items || []))
-            for (const k of (it.stockComponents || [stockKey(it.name)])) {
+            for (const k of (it.stockComponents || [stockKey(it.name)]).map(canStockAlias)) {
                 let inv = state.inventory.items[k];
                 if (!inv || inv.track === false)
                     continue;
@@ -2793,7 +2794,7 @@ async function confirmBulkVoidSales() { var _a, _b; if (!adminOnly())
     else {
         ensureInventory();
         for (const it of (x.items || []))
-            for (const k of (it.stockComponents || [stockKey(it.name)])) {
+            for (const k of (it.stockComponents || [stockKey(it.name)]).map(canStockAlias)) {
                 let inv = state.inventory.items[k];
                 if (!inv || inv.track === false)
                     continue;
