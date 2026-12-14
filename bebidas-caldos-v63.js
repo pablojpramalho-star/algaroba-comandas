@@ -48,7 +48,7 @@
  function drinkGroup(name){
    const n=String(name||'');
    if(/^(?:Matuta|Sam Valle|Serra de Areia|São Tomé|Ypióca|Ipioca|Cachaça|Pit[uú]|Vodka|Whisk(?:y|e)y|Gin\b|Rum\b|Tequila|Conhaque|Licor)/i.test(n))return 'Cachaças e Destilados';
-   if(/^(?:KS\s*290\s*ml|Refrigerante\s*1\s*L|Refrigerante\b)/i.test(n))return 'Refrigerantes';
+   if(/^(?:Lata (?:Coca-Cola|Fanta)|(?:Coca-Cola|Fanta).*Lata 350 ml|KS\s*290\s*ml|Refrigerante\s*1\s*L|Refrigerante\b)/i.test(n))return 'Refrigerantes';
    if(/(?:litrinho|long neck|cerveja)/i.test(n))return 'Cervejas';
    if(/^Água\b/i.test(n))return 'Águas';
    if(/^Café(?:\s|$)/i.test(n))return 'Cafés';
