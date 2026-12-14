@@ -1,4 +1,4 @@
-const CACHE = 'algaroba-shell-2.9.7.139-termica';
+const CACHE = 'algaroba-shell-2.9.7.140-termica-direta';
 
 const SHELL = [
   './',
@@ -16,7 +16,7 @@ const SHELL = [
   './sincronizacao-segura-v68.js',
   './sincronizacao-segura-v68.js?v=109',
   './tablet.html',
-  './impressao-termica-v139.js',
+  './impressao-termica-v140.js',
   './icon-192.png',
   './icon-512.png'
 ];
