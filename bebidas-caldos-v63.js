@@ -56,6 +56,53 @@
    if(/^(?:Suco|Del Valle)\b/i.test(n))return 'Sucos';
    return 'Outras bebidas';
  }
+
+ function beverageFamily(name,group){
+   if(group==='Refrigerantes'&&/^Lata (?:Coca-Cola|Fanta|Sprite)\b/i.test(name))return 'Refrigerante lata';
+   if(group!=='Cervejas')return '';
+   if(/(?:\b0[.,]0\b|\bCero\b|\bZero\b|sem álcool)/i.test(name))return 'Zero Álcool';
+   if(/\bUltra\b/i.test(name))return 'Ultra';
+   if(/\bGold(?:en)?\b/i.test(name))return 'Gold / Golden';
+   if(/^Litrinho /i.test(name))return 'Litrinho';
+   if(/^Long Neck /i.test(name))return 'Long Neck';
+   if(/^Lata /i.test(name))return 'Lata';
+   return '';
+ }
+ function openBeverageFamily(label,entries){
+   const modal=document.getElementById('modal'), content=document.getElementById('modalContent');
+   content.innerHTML='';
+   const heading=document.createElement('h2');heading.textContent=label;content.appendChild(heading);
+   const grid=document.createElement('div');grid.className='choice-grid';
+   for(const entry of entries){
+     const p=entry.p, index=drinks.indexOf(p);
+     const btn=document.createElement('button');btn.type='button';btn.className='choice';
+     const name=document.createElement('b');name.textContent=p[0]==='Lata Império 0.0'?'Lata Império Zero Álcool (0.0)':p[0];
+     const price=document.createElement('div');price.textContent=Number.isFinite(p[1])?brl(p[1]):'Preço a definir';
+     btn.append(name,price);btn.disabled=!Number.isFinite(p[1]);
+     btn.addEventListener('click',()=>{closeModal();add('Bebidas',index)});
+     grid.appendChild(btn);
+   }
+   content.appendChild(grid);
+   const back=document.createElement('button');back.type='button';back.className='btn';back.textContent='Voltar';back.addEventListener('click',closeModal);content.appendChild(back);
+   modal.classList.remove('hide');
+ }
+ function renderBeverageFamilies(area,matches,group){
+   const families=new Map();
+   for(const entry of matches){
+     const family=beverageFamily(entry.p[0],group);
+     if(family){if(!families.has(family))families.set(family,[]);families.get(family).push(entry);}
+   }
+   const order=group==='Cervejas'?['Litrinho','Long Neck','Lata','Ultra','Gold / Golden','Zero Álcool']:['Refrigerante lata'];
+   for(const family of order){
+     const entries=families.get(family);if(!entries?.length)continue;
+     const row=document.createElement('div');row.className='product';
+     const info=document.createElement('div'),title=document.createElement('b'),sub=document.createElement('div');
+     title.textContent=family;sub.className='muted';sub.textContent=entries.length+' opções';info.append(title,sub);
+     const btn=document.createElement('button');btn.type='button';btn.textContent='ESCOLHER';btn.addEventListener('click',()=>openBeverageFamily(family,entries));
+     row.append(info,btn);area.appendChild(row);
+   }
+   for(const entry of matches)if(!beverageFamily(entry.p[0],group)&&entry.node)area.appendChild(entry.node);
+ }
  const baseShowCat=showCat;
  showCat=function(c,button){
    if(c!=='Bebidas')return baseShowCat(c,button);
@@ -94,7 +141,7 @@
            }
            if(x.node)area.appendChild(x.node);
          }
-       }else matches.forEach(x=>{if(x.node)area.appendChild(x.node)});
+       }else if(group==='Cervejas'||group==='Refrigerantes'){renderBeverageFamilies(area,matches,group);}else matches.forEach(x=>{if(x.node)area.appendChild(x.node)});
      });
      for(const o of control)o.node.classList.toggle('active',o.group===selectedGroup);
    }
