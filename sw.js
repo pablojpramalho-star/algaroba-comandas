@@ -1,4 +1,4 @@
-const CACHE = 'algaroba-shell-2.9.7.146-sprite';
+const CACHE = 'algaroba-shell-2.9.7.147-bebidas';
 
 const SHELL = [
   './',
@@ -9,7 +9,7 @@ const SHELL = [
   './estoque-queijo-coalho.js',
   './estoque-pedidos-auditoria.js',
   './bebidas-caldos-v63.js',
-  './bebidas-caldos-v63.js?v=73',
+  './bebidas-caldos-v63.js?v=147',
   './caixa-turnos.js',
   './cervejas-litrinho-v66.js',
   './clientes-conta-prazo.js',
