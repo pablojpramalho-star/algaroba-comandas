@@ -44,15 +44,16 @@
    return originalAdd(category,index);
  };
  let selectedGroup='Todas';
- const sections=['Refrigerantes','Cervejas','Águas','Cafés','Sucos','Cachaças e Destilados','Outras bebidas'];
+ const sections=['Refrigerantes','Cervejas','Águas','Cafés','Sucos','Ice e Drinks','Cachaças e Destilados','Outras bebidas'];
  function drinkGroup(name){
    const n=String(name||'');
    if(/^(?:Matuta|Sam Valle|Serra de Areia|São Tomé|Ypióca|Ipioca|Cachaça|Pit[uú]|Vodka|Whisk(?:y|e)y|Gin\b|Rum\b|Tequila|Conhaque|Licor)/i.test(n))return 'Cachaças e Destilados';
    if(/^(?:Lata (?:Coca-Cola|Fanta|Sprite)|(?:Coca-Cola|Fanta|Sprite).*Lata 350 ml|KS\s*290\s*ml|Refrigerante\s*1\s*L|Refrigerante\b)/i.test(n))return 'Refrigerantes';
-   if(/(?:litrinho|long neck|cerveja|^(?:Lata (?:Corona|Heineken))|(?:Corona|Heineken).*Lata)/i.test(n))return 'Cervejas';
+   if(/(?:litrinho|long neck|cerveja|^(?:Lata (?:Corona|Heineken|Império))|(?:Corona|Heineken).*Lata)/i.test(n))return 'Cervejas';
    if(/^Água\b/i.test(n))return 'Águas';
    if(/^Café(?:\s|$)/i.test(n))return 'Cafés';
-   if(/^Suco\b/i.test(n))return 'Sucos';
+   if(/^Ice Leev\b/i.test(n))return 'Ice e Drinks';
+   if(/^(?:Suco|Del Valle)\b/i.test(n))return 'Sucos';
    return 'Outras bebidas';
  }
  const baseShowCat=showCat;
