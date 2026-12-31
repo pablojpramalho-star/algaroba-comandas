@@ -1,4 +1,4 @@
-const CACHE = 'algaroba-shell-2.9.7.150-familias';
+const CACHE = 'algaroba-shell-2.9.7.151-funcionarios';
 
 const SHELL = [
   './',
@@ -54,8 +54,9 @@ self.addEventListener('fetch', (event) => {
   // Para navegação, tenta sempre a versão atual da rede primeiro.
   if (event.request.mode === 'navigate') {
     event.respondWith(
-      fetch(event.request)
+      fetch(event.request, { cache: 'no-store' })
         .then((response) => {
+          if (!response.ok) throw new Error('Navegação indisponível');
           const copy = response.clone();
           caches.open(CACHE).then((cache) => cache.put(event.request, copy));
           return response;
